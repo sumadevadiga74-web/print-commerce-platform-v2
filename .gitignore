@@ -1,0 +1,39 @@
+﻿# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Uploaded files
+backend/uploads/
+
+# Local backups
+encoding-backup/
+deployment-backup/
+server.cors-backup.js
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Previous Git history backup
+frontend-git-backup/
+
+# Backend backup files
+backend/server.backup.js
+
+backend/graphql/order.js.backup

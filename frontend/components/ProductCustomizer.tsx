@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -561,18 +561,11 @@ className="w-full rounded-xl bg-green-600 px-8 py-4 font-bold text-white shadow-
   🛒 Add to Cart
 </button>
 
-<Link
-  href="/cart"
- className="block w-full rounded-xl border border-gray-300 bg-gray-100 px-8 py-4 text-center font-bold text-gray-800 transition hover:bg-gray-200"
->
-  View Cart
-</Link>
-
-      {message && (
+{message && (
   message.includes("added") ? (
     <div className="rounded-xl border border-green-200 bg-green-50 p-4">
       <p className="mb-3 font-semibold text-green-700">
-        âœ“ Product added to your cart!
+        &#10003; Product added to your cart!
       </p>
 
       <div className="flex flex-wrap gap-3">

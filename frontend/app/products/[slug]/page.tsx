@@ -235,12 +235,6 @@ export default async function ProductDetailsPage({
             </p>
           )}
 
-          <Link
-            href="/"
-            className="mt-5 text-center font-medium text-gray-600 hover:text-blue-600"
-          >
-            ← Continue Shopping
-          </Link>
         </div>
       </section>
     </main>

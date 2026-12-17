@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -184,6 +184,8 @@ const [lowStockThreshold, setLowStockThreshold] = useState("10");
     setDescription("");
     setCategoryId("");
     setBasePrice("199");
+    setStockQuantity("0");
+    setLowStockThreshold("10");
     setImageUrl("");
     setImageFile(null);
     setImagePreview("");
@@ -192,43 +194,45 @@ const [lowStockThreshold, setLowStockThreshold] = useState("10");
     setQuantityPricing([]);
   };
 
-  const handleEdit = (product: Product) => {
-    setEditingId(product.id);
-    setName(product.name);
-    setDescription(product.description || "");
-    setCategoryId(product.category.id);
-    setBasePrice(String(product.basePrice));
-    setStockQuantity(String(product.stockQuantity ?? 0));
-setLowStockThreshold(
-  String(product.lowStockThreshold ?? 10)
-);
-    setImageUrl(product.images?.[0]?.url || "");
-    setImageFile(null);
-    setImagePreview(product.images?.[0]?.url || "");
-    setIsCustomizable(product.isCustomizable);
+const handleEdit = (product: Product) => {
+  setEditingId(product.id);
+  setName(product.name || "");
+  setDescription(product.description || "");
+  setCategoryId(product.category?.id || "");
+  setBasePrice(String(product.basePrice ?? 0));
+  setStockQuantity(String(product.stockQuantity ?? 0));
+  setLowStockThreshold(String(product.lowStockThreshold ?? 10));
 
-    setCustomizationOptions(
-      (product.customizationOptions || []).map((option) => ({
-        key: option.key,
-        label: option.label,
-        required: option.required,
-        choices: option.choices.map((choice) => ({
-          label: choice.label,
-          value: choice.value,
-          priceAdjustment: String(choice.priceAdjustment),
-        })),
-      }))
-    );
+  const productImage = product.images?.[0]?.url || "";
+  setImageUrl(productImage);
+  setImageFile(null);
+  setImagePreview(productImage);
 
-    setQuantityPricing(
-      (product.quantityPricing || []).map((tier) => ({
-        quantity: String(tier.quantity),
-        totalPrice: String(tier.totalPrice),
-      }))
-    );
+  setIsCustomizable(Boolean(product.isCustomizable));
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  setCustomizationOptions(
+    (product.customizationOptions || []).map((option) => ({
+      key: option.key || "",
+      label: option.label || "",
+      required: Boolean(option.required),
+      choices: (option.choices || []).map((choice) => ({
+        label: choice.label || "",
+        value: choice.value || "",
+        priceAdjustment: String(choice.priceAdjustment ?? 0),
+      })),
+    }))
+  );
+
+  setQuantityPricing(
+    (product.quantityPricing || []).map((tier) => ({
+      quantity: String(tier.quantity ?? ""),
+      totalPrice: String(tier.totalPrice ?? ""),
+    }))
+  );
+
+  setMessage("");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
   const addOption = () => {
     setCustomizationOptions((previous) => [
@@ -338,6 +342,17 @@ setLowStockThreshold(
     setMessage("");
 
     try {
+      const parsedStock = Number(stockQuantity);
+      const parsedThreshold = Number(lowStockThreshold);
+
+      if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+        throw new Error("Stock must be a whole number of 0 or more.");
+      }
+
+      if (!Number.isInteger(parsedThreshold) || parsedThreshold < 0) {
+        throw new Error("Low-stock alert must be a whole number of 0 or more.");
+      }
+
       if (
         !name.trim() ||
         !categoryId ||
@@ -347,6 +362,10 @@ setLowStockThreshold(
         throw new Error("Enter a valid name, category and price.");
       }
 
+      if (isCustomizable && customizationOptions.length === 0) {
+        throw new Error("Add at least one customization option or disable customization.");
+      }
+
       const optionKeys = new Set<string>();
 
       const formattedOptions = isCustomizable
@@ -354,7 +373,11 @@ setLowStockThreshold(
             const key = option.key.trim();
             const label = option.label.trim();
 
-            if (!key || !label || option.choices.length === 0) {
+            if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(key)) {
+              throw new Error("Option keys must start with a letter and contain only letters and numbers.");
+            }
+
+            if (!label || option.choices.length === 0) {
               throw new Error(
                 "Every option needs a name, key and at least one choice."
               );
@@ -470,7 +493,7 @@ setLowStockThreshold(
         categoryId,
         basePrice: Number(basePrice),
         stockQuantity: Number(stockQuantity),
-lowStockThreshold: Number(lowStockThreshold),
+        lowStockThreshold: Number(lowStockThreshold),
         isCustomizable,
         
         images: finalImageUrl
@@ -619,7 +642,7 @@ setLowStockThreshold("10");
 
             <div>
               <label className="mb-2 block font-medium">
-                Base Price (â‚¹)
+                Base Price (₹)
               </label>
               <input
                 required
@@ -647,6 +670,13 @@ setLowStockThreshold("10");
                   const file = e.target.files?.[0] || null;
 
                   if (file) {
+                    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+                    if (!allowedTypes.includes(file.type)) {
+                      setMessage("Only JPG, PNG and WEBP images are allowed.");
+                      e.target.value = "";
+                      return;
+                    }
                     if (file.size > 5 * 1024 * 1024) {
                       setMessage("Image must be smaller than 5 MB.");
                       e.target.value = "";
@@ -893,7 +923,7 @@ setLowStockThreshold("10");
                                   e.target.value
                                 )
                               }
-                              placeholder="Extra price â‚¹"
+                              placeholder="Extra price ₹"
                               className="min-w-0 flex-1 rounded-lg border p-2"
                             />
 
@@ -977,7 +1007,7 @@ setLowStockThreshold("10");
 
                     <div>
                       <label className="mb-1 block text-sm font-medium">
-                        Total Price (â‚¹)
+                        Total Price (₹)
                       </label>
                       <input
                         type="number"
@@ -1071,7 +1101,7 @@ setLowStockThreshold("10");
                         {product.category?.name || "-"}
                       </td>
                       <td className="p-3">
-                        â‚¹{product.basePrice.toFixed(2)}
+                        ₹{product.basePrice.toFixed(2)}
                       </td>
                       <td className="p-3 font-medium">
   {product.stockQuantity ?? 0}
@@ -1097,7 +1127,7 @@ setLowStockThreshold("10");
                         {product.isCustomizable ? "Yes" : "No"}
                       </td>
                       <td className="p-3">
-                        {product.customizationOptions?.length || 0}
+                        <div><span>{product.customizationOptions?.length || 0} groups</span>{product.isCustomizable && (product.customizationOptions?.length || 0) === 0 && (<p className="mt-1 text-xs font-semibold text-red-600">Missing options</p>)}</div>
                       </td>
                       <td className="p-3">
                         <div className="flex gap-2">
@@ -1126,4 +1156,12 @@ setLowStockThreshold("10");
     </main>
   );
 }
+
+
+
+
+
+
+
+
 

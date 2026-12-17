@@ -200,7 +200,7 @@ export default function MyDesignsPage() {
       </div>
 
       <p className="mt-3 text-sm font-medium text-blue-600">
-        Open and edit design â†’
+        Open Design Editor
       </p>
     </div>
   </Link>

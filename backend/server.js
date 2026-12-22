@@ -1,4 +1,4 @@
-﻿
+
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 import express from "express";
@@ -6,7 +6,7 @@ import multer from "multer";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createServer } from "node:http";
+
 import { createSchema, createYoga } from "graphql-yoga";
 
 import connectDB from "./config/db.js";
@@ -193,9 +193,7 @@ const PORT = process.env.PORT || 4200;
 const startServer = async () => {
   await connectDB();
 
-  const server = createServer(app);
-
-  server.listen(PORT, () => {
+  app.listen(PORT, () => {
     console.log(`Backend running at http://localhost:${PORT}`);
     console.log(`GraphQL endpoint: http://localhost:${PORT}/graphql`);
     console.log(`Product image uploads: http://localhost:${PORT}/api/upload/product-image`);

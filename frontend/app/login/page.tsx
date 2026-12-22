@@ -129,11 +129,15 @@ export default function CustomerLoginPage() {
             </p>
           )}
         </form>
-
-       <p className="mt-6 text-center text-sm text-slate-600">
-  Customer? Customer Login
-</p>
-      </div>
+<p className="mt-6 text-center text-sm text-slate-600">
+  Don't have an account?{" "}
+  <a
+    href="/register"
+    className="font-semibold text-blue-600 hover:underline"
+  >
+    Create Account
+  </a>
+</p>      </div>
     </main>
   );
 }

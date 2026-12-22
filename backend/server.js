@@ -43,14 +43,13 @@ app.use(cors({
     }
     return callback(new Error("Not allowed by CORS"));
   },
-}));
-const uploadDirectory = process.env.VERCEL
-  ? path.join("/tmp", "uploads", "products")
-  : path.join(__dirname, "uploads", "products");
-
+}));const uploadDirectory =
+  process.env.NODE_ENV === "production"
+    ? path.join("/tmp", "uploads", "products")
+    : path.join(__dirname, "uploads", "products");
 fs.mkdirSync(uploadDirectory, { recursive: true });
 app.use(express.json({ limit: "10mb" }));
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/uploads", express.static(path.dirname(uploadDirectory)));
 
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => {

@@ -187,17 +187,28 @@ const yoga = createYoga({
 
 app.use(yoga.graphqlEndpoint, yoga);
 
+
 const PORT = process.env.PORT || 4200;
 
-const startServer = async () => {
+if (process.env.VERCEL) {
   await connectDB();
+}
 
-  app.listen(PORT, () => {
-    console.log(`Backend running at http://localhost:${PORT}`);
-    console.log(`GraphQL endpoint: http://localhost:${PORT}/graphql`);
-    console.log(`Product image uploads: http://localhost:${PORT}/api/upload/product-image`);
-  });
-};
+export default app;
 
-startServer();
+if (!process.env.VERCEL) {
+  const startServer = async () => {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`Backend running at http://localhost:${PORT}`);
+      console.log(`GraphQL endpoint: http://localhost:${PORT}/graphql`);
+      console.log(
+        `Product image uploads: http://localhost:${PORT}/api/upload/product-image`
+      );
+    });
+  };
+
+  startServer();
+}
 

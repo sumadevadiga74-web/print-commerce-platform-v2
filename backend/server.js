@@ -36,14 +36,23 @@ const allowedOrigins = [
     .filter(Boolean),
 ];
 
-app.use(cors({
+const corsOptions = {
   origin: (origin, callback) => {
+    console.log("CORS CHECK:", JSON.stringify(origin), "ALLOWED:", JSON.stringify(allowedOrigins));
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
     return callback(new Error("Not allowed by CORS"));
   },
-}));const uploadDirectory =
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
+
+const uploadDirectory =
   process.env.NODE_ENV === "production"
     ? path.join("/tmp", "uploads", "products")
     : path.join(__dirname, "uploads", "products");

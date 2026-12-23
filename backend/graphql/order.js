@@ -85,12 +85,19 @@ export const orderTypeDefs = /* GraphQL */ `
     key: String!
     value: String!
   }
+type SelectedOptionDetail {
+  key: String!
+  label: String!
+  value: String!
+}
+
 type OrderItem {
   productName: String
   quantity: Int
   unitPrice: Float
   designFileUrl: String
   selectedOptions: [SelectedOption!]
+  selectedOptionDetails: [SelectedOptionDetail!]!
 }
 
 type AdminDashboardStats {
@@ -481,6 +488,7 @@ productPerformance: async (_, __, context) => {
 }
         // Validate the customer's selected customisation options.
         const selectedOptions = {};
+        const selectedOptionDetails = [];
         let extraPricePerUnit = 0;
 
         const suppliedOptions = item.selectedOptions || [];
@@ -538,6 +546,12 @@ productPerformance: async (_, __, context) => {
 
           extraPricePerUnit +=
             Number(matchingChoice.priceAdjustment) || 0;
+
+          selectedOptionDetails.push({
+            key: group.key,
+            label: group.label,
+            value: matchingChoice.label,
+          });
         }
 
         // Use an exact quantity tier when one is configured.
@@ -586,6 +600,7 @@ orderItems.push({
   quantity: item.quantity,
   unitPrice,
   selectedOptions,
+  selectedOptionDetails,
   designId,
   designFileUrl,
 });
@@ -788,6 +803,7 @@ orderItems.push({
         selectedOptions: Array.from(
           item.selectedOptions?.entries?.() || []
         ).map(([key, value]) => ({ key, value })),
+        selectedOptionDetails: item.selectedOptionDetails || [],
       })),
 
     createdAt: (order) => order.createdAt?.toISOString() ?? null,

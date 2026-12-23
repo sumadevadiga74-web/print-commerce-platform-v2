@@ -1,7 +1,11 @@
 
 "use client";
 
-import { getCartStorageKey } from "../lib/cartStorage";
+import {
+  getCartStorageKey,
+  notifyAuthUpdated,
+} from "../lib/cartStorage";
+import { cleanDisplayText } from "../lib/displayText";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -79,31 +83,38 @@ export default function Header() {
     function loadCart() {
       try {
         const savedCart = localStorage.getItem(getCartStorageKey());
-        if (savedCart) {
-          const items = JSON.parse(savedCart);
-          if (Array.isArray(items)) {
-            setCartCount(
-              items.reduce(
+        const items = savedCart ? JSON.parse(savedCart) : [];
+        setCartCount(
+          Array.isArray(items)
+            ? items.reduce(
                 (total: number, item: { quantity?: number }) =>
                   total + (item.quantity || 1),
                 0
               )
-            );
-          }
-        }
+            : 0
+        );
       } catch {
         setCartCount(0);
       }
+    }
+
+    function handleStorageChange() {
+      loadUser();
+      loadCart();
     }
 
     loadBrand();
     loadUser();
     loadCart();
 
-    window.addEventListener("storage", loadUser);
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("auth:updated", handleStorageChange);
+    window.addEventListener("cart:updated", loadCart);
 
     return () => {
-      window.removeEventListener("storage", loadUser);
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("auth:updated", handleStorageChange);
+      window.removeEventListener("cart:updated", loadCart);
     };
   }, []);
 
@@ -111,6 +122,7 @@ export default function Header() {
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
     setUser(null);
+    notifyAuthUpdated();
     router.push("/");
   }
 
@@ -131,7 +143,7 @@ export default function Header() {
             {brand.logoUrl ? (
               <img
                 src={brand.logoUrl}
-                alt={brand.brandName}
+                alt={cleanDisplayText(brand.brandName)}
                 className="h-10 max-w-36 object-contain"
               />
             ) : (
@@ -139,7 +151,7 @@ export default function Header() {
                 className="text-xl font-bold md:text-2xl"
                 style={{ color: brand.primaryColor }}
               >
-                {brand.brandName}
+                {cleanDisplayText(brand.brandName)}
               </span>
             )}
           </Link>
@@ -169,7 +181,7 @@ export default function Header() {
               {user ? (
                 <>
                   <span className="max-w-32 truncate">
-                    {user.name || user.email || "My Account"}
+                    {cleanDisplayText(user.name || user.email || "My Account")}
                   </span>
 
                   {user.role === "admin" ? (

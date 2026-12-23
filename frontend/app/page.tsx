@@ -1,4 +1,5 @@
-﻿export const instant = false;
+import { cleanDisplayText } from "../lib/displayText";
+export const instant = false;
 import type { CSSProperties } from "react";
 import { connection } from "next/server";
 import Header from "../components/Header";
@@ -124,7 +125,7 @@ const filteredProducts = products.filter((product) => {
 
   return matchesSearch && matchesCategory;
 });
-  const brandName = brand?.brandName || "Print Commerce";
+  const brandName = cleanDisplayText(brand?.brandName || "Print Commerce");
   const tagline = brand?.tagline || "Your Printing Partner";
   const primaryColor = brand?.primaryColor || "#2563EB";
   const secondaryColor = brand?.secondaryColor || "#1E293B";
@@ -232,12 +233,12 @@ const filteredProducts = products.filter((product) => {
           {products.slice(0, 4).map((product) => (
             <Link key={product.id} href={`/products/${product.slug}`} className="group overflow-hidden rounded-2xl bg-gray-50 transition hover:-translate-y-1 hover:shadow-lg">
               {product.images?.[0]?.url ? (
-                <img src={product.images[0].url} alt={product.images[0].alt || product.name} className="h-36 w-full object-cover transition duration-500 group-hover:scale-105 md:h-44" />
+                <img src={product.images[0].url} alt={cleanDisplayText(product.images[0].alt || product.name)} className="h-36 w-full object-cover transition duration-500 group-hover:scale-105 md:h-44" />
               ) : (
                 <div className="flex h-36 items-center justify-center bg-gray-100 text-sm text-gray-400 md:h-44">Product image</div>
               )}
               <div className="p-3">
-                <h3 className="font-semibold text-gray-900">{product.name}</h3>
+                <h3 className="font-semibold text-gray-900">{cleanDisplayText(product.name)}</h3>
                 <p className="mt-1 text-sm font-bold" style={{ color: primaryColor }}>From ₹{product.basePrice.toFixed(2)}</p>
               </div>
             </Link>
@@ -278,7 +279,7 @@ const filteredProducts = products.filter((product) => {
                 {category.image ? (
                   <img
                     src={category.image}
-                    alt={category.name}
+                    alt={cleanDisplayText(category.name)}
                     className="h-36 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-48"
                   />
                 ) : (
@@ -289,10 +290,10 @@ const filteredProducts = products.filter((product) => {
                   className="text-lg font-bold sm:text-xl"
                     style={{ color: secondaryColor }}
                   >
-                    {category.name}
+                    {cleanDisplayText(category.name)}
                   </h3>
                   <p className="mt-2 min-h-10 text-sm leading-6 text-gray-600">
-                    {category.description || "Explore our products."}
+                    {cleanDisplayText(category.description || "Explore our products.")}
                   </p>
                 </div>
               </Link>
@@ -331,7 +332,7 @@ const filteredProducts = products.filter((product) => {
                 {product.images?.[0]?.url ? (
                   <img
                     src={product.images[0].url}
-                    alt={product.images[0].alt || product.name}
+                    alt={cleanDisplayText(product.images[0].alt || product.name)}
                     className="h-60 w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 ) : (
@@ -350,11 +351,11 @@ const filteredProducts = products.filter((product) => {
                     className="text-lg font-bold"
                     style={{ color: secondaryColor }}
                   >
-                    {product.name}
+                    {cleanDisplayText(product.name)}
                   </h3>
 
                   <p className="mt-2 min-h-10 line-clamp-2 text-sm leading-6 text-gray-600">
-                    {product.description || "Customise this print product."}
+                    {cleanDisplayText(product.description || "Customise this print product.")}
                   </p>
 
                   <div className="mt-4 flex items-center justify-between">

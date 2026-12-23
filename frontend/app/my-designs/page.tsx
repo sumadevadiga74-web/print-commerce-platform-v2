@@ -1,9 +1,10 @@
-﻿
+
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { API_URL } from "@/lib/api";
+import { cleanDisplayText } from "@/lib/displayText";
 
 
 type Design = {
@@ -165,12 +166,12 @@ export default function MyDesignsPage() {
       {design.previewImageUrl ? (
         <img
           src={design.previewImageUrl}
-          alt={design.designName || "Saved design"}
+          alt={cleanDisplayText(design.designName || "Saved design")}
           className="h-full w-full object-contain"
         />
       ) : (
         <div className="text-center text-gray-400">
-          <p className="text-4xl">ðŸŽ¨</p>
+          <p className="text-4xl">🎨</p>
           <p className="mt-2 text-sm">Design preview unavailable</p>
         </div>
       )}
@@ -178,7 +179,7 @@ export default function MyDesignsPage() {
 
     <div className="p-5">
       <h2 className="text-lg font-semibold text-gray-900">
-        {design.designName || "Untitled Design"}
+        {cleanDisplayText(design.designName || "Untitled Design")}
       </h2>
 
       <p className="mt-1 text-sm text-gray-600">

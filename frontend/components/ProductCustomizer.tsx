@@ -1,7 +1,8 @@
-
+﻿
 "use client";
 
-import { getCartStorageKey } from "../lib/cartStorage";
+import { getCartStorageKey, notifyCartUpdated } from "../lib/cartStorage";
+import { cleanDisplayText } from "../lib/displayText";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -35,18 +36,6 @@ type Product = {
   images: { url: string; alt?: string }[];
 };
 
-const choiceLabels: Record<string, string> = {
-  standard: "Standard Paper",
-  premium: "Premium Paper",
-  textured: "Premium Textured Paper",
-  matte: "Matte Finish",
-  gloss: "Gloss Finish",
-  softTouch: "Soft Touch Finish",
-  square: "Square Corners",
-  rounded: "Rounded Corners",
-  single: "Single-sided",
-  double: "Double-sided",
-};
 
 export default function ProductCustomizer({
   product,
@@ -107,10 +96,17 @@ useEffect(() => {
       setQuantity(requestedQuantity);
     }
 
+    if (!requestedDesignId) {
+      setPreviewMessage(
+        "Start a new design or choose one of your saved designs to attach artwork."
+      );
+      return;
+    }
+
     const token = localStorage.getItem("authToken");
 
     if (!token) {
-      setPreviewMessage("Log in and save a design to see your artwork here.");
+      setPreviewMessage("Log in to attach one of your saved designs.");
       return;
     }
 
@@ -148,26 +144,16 @@ useEffect(() => {
 
       const designs = result.data?.myDesigns || [];
 
-      const matchingDesign = requestedDesignId
-        ? designs.find(
-            (design: {
-              id: string;
-              productId?: string;
-              previewImageUrl?: string;
-            }) =>
-              String(design.id) === String(requestedDesignId) &&
-              String(design.productId) === String(product.id) &&
-              Boolean(design.previewImageUrl)
-          )
-        : designs.find(
-            (design: {
-              id: string;
-              productId?: string;
-              previewImageUrl?: string;
-            }) =>
-              String(design.productId) === String(product.id) &&
-              Boolean(design.previewImageUrl)
-          );
+      const matchingDesign = designs.find(
+        (design: {
+          id: string;
+          productId?: string;
+          previewImageUrl?: string;
+        }) =>
+          String(design.id) === String(requestedDesignId) &&
+          String(design.productId) === String(product.id) &&
+          Boolean(design.previewImageUrl)
+      );
 
       if (cancelled) return;
 
@@ -244,7 +230,7 @@ useEffect(() => {
     );
 
     if (missingOption) {
-      setMessage(`Please select ${missingOption.label}.`);
+      setMessage(`Please select ${cleanDisplayText(missingOption.label)}.`);
       return false;
     }
 
@@ -327,6 +313,21 @@ function handleAddToCart() {
       )
     );
 
+    const selectedOptionDisplay = customizationOptions.flatMap((option) => {
+      const selectedValue = sortedOptions[option.key];
+      if (!selectedValue) return [];
+
+      const selectedChoice = option.choices.find(
+        (choice) => choice.value === selectedValue
+      );
+
+      return [{
+        key: option.key,
+        label: cleanDisplayText(option.label),
+        value: cleanDisplayText(selectedChoice?.label || selectedValue),
+      }];
+    });
+
     const cartItemId = `${product.id}-${JSON.stringify(
       sortedOptions
     )}-${quantity}-${savedDesignId || "no-design"}`;
@@ -344,18 +345,32 @@ function handleAddToCart() {
     }
 
     if (existingItem) {
-     existingItem.quantity = quantity;
+      existingItem.quantity = quantity;
       existingItem.price = currentPrice;
+      existingItem.selectedOptions = sortedOptions;
+      existingItem.selectedOptionDisplay = selectedOptionDisplay;
+      existingItem.quantityPricing = quantityPricing;
+      existingItem.basePrice = product.basePrice;
+      existingItem.extraPricePerUnit = extraPrice;
+      existingItem.stockQuantity = product.stockQuantity;
+      existingItem.quantityTier = Boolean(selectedTier);
+      existingItem.designId = savedDesignId || "";
+      existingItem.designPreviewUrl = savedDesignPreview || "";
     } else {
       cart.push({
         cartItemId,
         productId: product.id,
-        name: product.name,
+        name: cleanDisplayText(product.name),
         slug: product.slug,
         price: currentPrice,
         image: product.images?.[0]?.url || "",
         quantity,
         selectedOptions: sortedOptions,
+        selectedOptionDisplay,
+        quantityPricing,
+        basePrice: product.basePrice,
+        extraPricePerUnit: extraPrice,
+        stockQuantity: product.stockQuantity,
         quantityTier: Boolean(selectedTier),
         designId: savedDesignId || "",
         designPreviewUrl: savedDesignPreview || "",
@@ -363,6 +378,7 @@ function handleAddToCart() {
     }
 
     localStorage.setItem(getCartStorageKey(), JSON.stringify(cart));
+    notifyCartUpdated();
     setMessage("Product added to your cart!");
   } catch (error) {
     console.error("Unable to add product to cart:", error);
@@ -382,13 +398,13 @@ function handleAddToCart() {
           {savedDesignPreview ? (
             <img
               src={savedDesignPreview}
-              alt={`Your saved ${product.name} design`}
+              alt={`Your saved ${cleanDisplayText(product.name)} design`}
               className="max-h-80 w-full max-w-sm rounded-lg object-contain shadow-md"
             />
           ) : (
             <div className="relative flex aspect-[1.4/1] w-full max-w-sm flex-col items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-lg">
               <p className="text-3xl font-bold tracking-wide text-gray-800">
-                {product.name}
+                {cleanDisplayText(product.name)}
               </p>
               <div className="mx-auto my-4 h-1 w-16 rounded bg-blue-700" />
               <p className="text-sm font-medium text-gray-600">
@@ -414,7 +430,7 @@ function handleAddToCart() {
             return (
               <p key={option.key} className="rounded-lg bg-gray-50 p-3">
                 <span className="font-medium text-gray-500">
-                  {option.label}:
+                  {cleanDisplayText(option.label)}:
                 </span>{" "}
                 <span className="text-gray-800">
                   {selectedChoice?.label || "Not selected"}
@@ -431,7 +447,7 @@ function handleAddToCart() {
     className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
   >
           <label className="mb-2 block font-semibold text-gray-800">
-            {option.label}
+            {cleanDisplayText(option.label)}
             {option.required && (
               <span className="ml-1 text-red-600">*</span>
             )}
@@ -448,13 +464,13 @@ function handleAddToCart() {
             }}
             className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3"
           >
-            <option value="">Choose {option.label}</option>
+            <option value="">Choose {cleanDisplayText(option.label)}</option>
 
             {option.choices.map((choice) => (
               <option key={choice.value} value={choice.value}>
-                {choice.label}
+                {cleanDisplayText(choice.label)}
                 {choice.priceAdjustment > 0
-                  ? ` (+â‚¹${choice.priceAdjustment})`
+                  ? ` (+₹${choice.priceAdjustment})`
                   : ""}
               </option>
             ))}
@@ -497,7 +513,7 @@ function handleAddToCart() {
       <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
         <p className="text-sm text-gray-600">Price per unit</p>
         <p className="text-2xl font-bold text-gray-900">
-          â‚¹{currentPrice.toFixed(2)}
+          ₹{currentPrice.toFixed(2)}
         </p>
 
         <p className="mt-2 text-sm text-gray-600">
@@ -507,7 +523,7 @@ function handleAddToCart() {
         <div className="mt-3 border-t border-blue-200 pt-3">
           <p className="text-sm font-medium text-gray-700">Total price</p>
           <p className="text-2xl font-bold text-blue-700">
-            â‚¹{totalPrice.toFixed(2)}
+            ₹{totalPrice.toFixed(2)}
           </p>
         </div>
 
@@ -536,7 +552,7 @@ function handleAddToCart() {
     );
 
     if (missingOption) {
-      setMessage(`Please select ${missingOption.label}.`);
+      setMessage(`Please select ${cleanDisplayText(missingOption.label)}.`);
       return;
     }
 
@@ -560,7 +576,7 @@ function handleAddToCart() {
   onClick={handleAddToCart}
 className="w-full rounded-xl bg-green-600 px-8 py-4 font-bold text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-green-700 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
 >
-  ðŸ›’ Add to Cart
+ Add to Cart
 </button>
 
 {message && (
@@ -595,3 +611,4 @@ className="w-full rounded-xl bg-green-600 px-8 py-4 font-bold text-white shadow-
     </div>
   );
 }
+

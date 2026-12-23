@@ -32,6 +32,20 @@ const orderItemSchema = new mongoose.Schema(
       default: {},
     },
 
+    selectedOptionDetails: {
+      type: [
+        new mongoose.Schema(
+          {
+            key: { type: String, required: true },
+            label: { type: String, required: true },
+            value: { type: String, required: true },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
+
     designId: {
   type: mongoose.Schema.Types.ObjectId,
   ref: "Design",

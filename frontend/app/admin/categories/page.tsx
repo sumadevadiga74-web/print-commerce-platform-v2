@@ -1,5 +1,7 @@
-﻿
+
 "use client";
+
+import { cleanDisplayText } from "@/lib/displayText";
 
 import { useEffect, useState } from "react";
 
@@ -97,8 +99,8 @@ export default function CategoriesPage() {
 
   const handleEdit = (category: Category) => {
     setEditingId(category.id);
-    setName(category.name);
-    setDescription(category.description || "");
+    setName(cleanDisplayText(category.name));
+    setDescription(cleanDisplayText(category.description || ""));
     setImage(category.image || "");
     setImageFile(null);
     setImagePreview(category.image || "");
@@ -369,7 +371,7 @@ export default function CategoriesPage() {
                 <tbody>
                   {categories.map((category) => (
                     <tr key={category.id} className="border-b">
-                      <td className="p-3 font-medium">{category.name}</td>
+                      <td className="p-3 font-medium">{cleanDisplayText(category.name)}</td>
                       <td className="p-3">{category.slug}</td>
                       <td className="p-3">{category.displayOrder}</td>
                       <td className="p-3">

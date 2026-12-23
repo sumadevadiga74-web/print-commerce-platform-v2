@@ -121,14 +121,10 @@ export const authResolvers = {
     },
 
     login: async (_, { email, password }) => {
-      console.log("LOGIN STARTED");
-
       const user = await User.findOne({
         email: email.trim().toLowerCase(),
         isActive: true,
       }).select("+passwordHash");
-
-      console.log("USER DATABASE QUERY COMPLETED");
 
       if (!user) {
         throw new Error("Invalid email or password");

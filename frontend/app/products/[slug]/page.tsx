@@ -1,3 +1,4 @@
+import { cleanDisplayText } from "../../../lib/displayText";
 
 import Link from "next/link";
 import ProductCustomizer from "../../../components/ProductCustomizer";
@@ -139,9 +140,9 @@ export default async function ProductDetailsPage({
       Home
     </Link>
     <span className="mx-2">/</span>
-    <span>{product.category?.name || "Print Products"}</span>
+    <span>{cleanDisplayText(product.category?.name || "Print Products")}</span>
     <span className="mx-2">/</span>
-    <span className="font-medium text-gray-900">{product.name}</span>
+    <span className="font-medium text-gray-900">{cleanDisplayText(product.name)}</span>
   </nav>
 </div>
 
@@ -151,7 +152,7 @@ export default async function ProductDetailsPage({
     {product.images?.[0]?.url ? (
       <img
         src={product.images[0].url}
-        alt={product.images[0].alt || product.name}
+        alt={cleanDisplayText(product.images[0].alt || product.name)}
         className="h-[480px] w-full rounded-xl object-contain transition-transform duration-300 hover:scale-105"
       />
     ) : (
@@ -181,15 +182,15 @@ export default async function ProductDetailsPage({
 
         <div className="flex flex-col justify-center rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
           <p className="font-semibold uppercase tracking-wide text-blue-600">
-            {product.category?.name || "Print Product"}
+            {cleanDisplayText(product.category?.name || "Print Product")}
           </p>
 
      <h1 className="mt-3 text-3xl font-extrabold leading-tight text-gray-900 md:text-4xl">
-            {product.name}
+            {cleanDisplayText(product.name)}
           </h1>
 
           <p className="mt-5 leading-7 text-gray-600">
-            {product.description || "Customise this print product."}
+            {cleanDisplayText(product.description || "Customise this print product.")}
           </p>
 
          <div className="mt-5 rounded-xl border border-gray-100 bg-gray-50 p-4">

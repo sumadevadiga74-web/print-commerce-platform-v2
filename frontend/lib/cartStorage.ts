@@ -1,4 +1,4 @@
-﻿export function getCartStorageKey(): string {
+export function getCartStorageKey(): string {
   if (typeof window === "undefined") {
     return "cart:guest";
   }
@@ -15,4 +15,16 @@
   }
 
   return "cart:guest";
+}
+
+export function notifyCartUpdated(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("cart:updated"));
+  }
+}
+
+export function notifyAuthUpdated(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("auth:updated"));
+  }
 }

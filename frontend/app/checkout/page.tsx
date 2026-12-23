@@ -1,7 +1,8 @@
 
 "use client";
 
-import { getCartStorageKey } from "../../lib/cartStorage";
+import { getCartStorageKey, notifyCartUpdated } from "../../lib/cartStorage";
+import { cleanDisplayText } from "../../lib/displayText";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,6 +17,7 @@ type CartItem = {
   image?: string;
   quantity: number;
   selectedOptions?: Record<string, string>;
+  selectedOptionDisplay?: Array<{ key: string; label: string; value: string }>;
   designId?: string;
   designPreviewUrl?: string;
 };
@@ -229,6 +231,7 @@ export default function CheckoutPage() {
 
       localStorage.removeItem(getCartStorageKey());
       setCart([]);
+      notifyCartUpdated();
 
       setOrderAddress(
         `${form.fullName}, ${form.address}, ${form.city}, ${form.state} - ${form.pincode}`
@@ -259,7 +262,7 @@ export default function CheckoutPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
         <div className="w-full max-w-lg rounded-2xl bg-white p-8 text-center shadow-sm">
-          <div className="text-5xl">âœ“</div>
+          <div className="text-5xl">✓</div>
 
           <h1 className="mt-4 text-2xl font-bold text-green-700">
             Order Placed Successfully!
@@ -291,7 +294,7 @@ export default function CheckoutPage() {
             </p>
 
             <p className="mt-1 text-xl font-bold">
-              â‚¹{createdOrder.totalAmount.toFixed(2)}
+              ₹{createdOrder.totalAmount.toFixed(2)}
             </p>
 
             <p className="mt-3 text-sm text-gray-500">
@@ -335,7 +338,7 @@ export default function CheckoutPage() {
     <main className="min-h-screen bg-gray-50">
       <header className="border-b bg-white px-6 py-5">
         <Link href="/cart" className="font-bold text-blue-700">
-          â†Â Back to Cart
+          ← Back to Cart
         </Link>
       </header>
 
@@ -545,7 +548,7 @@ export default function CheckoutPage() {
                                 : "border-gray-200 hover:border-blue-400"
                             }`}
                           >
-                            {app} {upiApp === app && "âœ“"}
+                            {app} {upiApp === app && "✓"}
                           </button>
                         ))}
                       </div>
@@ -588,7 +591,7 @@ export default function CheckoutPage() {
                               }`}
                             >
                               {card}{" "}
-                              {cardType === card && "âœ“"}
+                              {cardType === card && "✓"}
                             </button>
                           )
                         )}
@@ -671,11 +674,11 @@ export default function CheckoutPage() {
                 >
                   <div className="flex justify-between gap-3">
                     <span className="font-medium text-gray-700">
-                      {item.name} Ã— {item.quantity}
+                      {cleanDisplayText(item.name)} × {item.quantity}
                     </span>
 
                     <span className="font-semibold">
-                      â‚¹
+                      ₹
                       {(
                         item.price * item.quantity
                       ).toFixed(2)}
@@ -690,20 +693,27 @@ export default function CheckoutPage() {
 
                       <img
                         src={item.designPreviewUrl}
-                        alt={`${item.name} design preview`}
+                        alt={`${cleanDisplayText(item.name)} design preview`}
                         className="h-24 w-40 rounded-lg border object-contain"
                       />
                     </div>
                   )}
 
-                  {Object.entries(
-                    item.selectedOptions || {}
-                  ).map(([key, value]) => (
+                  {(item.selectedOptionDisplay?.length
+                    ? item.selectedOptionDisplay
+                    : Object.entries(item.selectedOptions || {}).map(
+                        ([key, value]) => ({
+                          key,
+                          label: key,
+                          value,
+                        })
+                      )
+                  ).map((option) => (
                     <p
-                      key={key}
+                      key={option.key}
                       className="mt-2 text-xs text-gray-500"
                     >
-                      {key}: {value}
+                      {cleanDisplayText(option.label)}: {cleanDisplayText(option.value)}
                     </p>
                   ))}
                 </div>
@@ -713,7 +723,7 @@ export default function CheckoutPage() {
             <div className="mt-6 border-t pt-5">
               <div className="flex justify-between text-lg font-bold">
                 <span>Subtotal</span>
-                <span>â‚¹{subtotal.toFixed(2)}</span>
+                <span>₹{subtotal.toFixed(2)}</span>
               </div>
 
               <p className="mt-3 text-sm text-gray-500">

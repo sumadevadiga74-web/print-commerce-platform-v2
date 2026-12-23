@@ -1,6 +1,8 @@
 
 "use client";
 
+import { cleanDisplayText } from "@/lib/displayText";
+
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -184,13 +186,6 @@ const renderDesign = async () => {
   try {
     const editorData = JSON.parse(design.editorData);
 
-    console.log("Saved editor data:", editorData);
-    console.log("Saved objects:", editorData.objects);
-
-    console.log(
-  "FIRST SAVED OBJECT DETAILS:",
-  JSON.stringify(editorData.objects?.[0], null, 2)
-);
 
     fabricCanvas = new Canvas(canvasElementRef.current!, {
       width: editorData.width || 900,
@@ -200,8 +195,6 @@ const renderDesign = async () => {
     });
 
     await fabricCanvas.loadFromJSON(editorData);
-
-    console.log("Fabric loaded objects:", fabricCanvas.getObjects().length);
 
     if (!cancelled && fabricCanvas) {
       fabricCanvas.renderAll();
@@ -227,7 +220,7 @@ const renderDesign = async () => {
           href="/admin/designs"
           className="mb-6 inline-block text-blue-600 hover:underline"
         >
-          ← Back to Customer Designs
+          ← Back to Customer Designs
         </Link>
 
         <h1 className="mb-2 text-3xl font-bold text-slate-900">
@@ -245,7 +238,7 @@ const renderDesign = async () => {
         ) : design ? (
           <>
             <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-bold">{design.designName}</h2>
+              <h2 className="text-xl font-bold">{cleanDisplayText(design.designName)}</h2>
               <p className="mt-2 text-slate-600">
                 Product: {design.productName || "Unknown"}
               </p>
@@ -292,7 +285,7 @@ const renderDesign = async () => {
   <div className="flex justify-center rounded-lg bg-slate-100 p-4">
     <img
       src={design.previewImageUrl}
-      alt={design.designName}
+      alt={cleanDisplayText(design.designName)}
       className="max-h-[600px] max-w-full object-contain"
     />
   </div>

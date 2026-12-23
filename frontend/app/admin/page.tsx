@@ -1,6 +1,8 @@
 
 "use client";
 
+import { cleanDisplayText } from "@/lib/displayText";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -459,12 +461,12 @@ const exportSalesReport = () => {
     <div className="mt-4 space-y-4">
       {productPerformance.slice(0, 5).map((product, index) => (
         <div
-          key={`${product.productName}-analytics-${index}`}
+          key={`${cleanDisplayText(product.productName)}-analytics-${index}`}
           className="flex items-center justify-between gap-4 rounded-lg border p-4"
         >
           <div>
             <p className="font-semibold text-slate-800">
-              {index + 1}. {product.productName}
+              {index + 1}. {cleanDisplayText(product.productName)}
             </p>
             <p className="text-sm text-slate-500">
               {product.totalOrders} orders
@@ -697,7 +699,7 @@ const exportSalesReport = () => {
                     </p>
 
                     <h3 className="mt-2 text-xl font-bold text-slate-900">
-                      {bestSellingProduct.productName}
+                      {cleanDisplayText(bestSellingProduct.productName)}
                     </h3>
 
                     <p className="mt-1 text-sm text-slate-600">
@@ -720,11 +722,11 @@ const exportSalesReport = () => {
                       <tbody>
                         {productPerformance.map((item, index) => (
                           <tr
-                            key={`${item.productName}-${index}`}
+                            key={`${cleanDisplayText(item.productName)}-${index}`}
                             className="border-t"
                           >
                             <td className="p-4 font-medium text-slate-900">
-                              {item.productName}
+                              {cleanDisplayText(item.productName)}
                               {index === 0 && (
                                 <span className="ml-2 rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700">
                                   Top Seller
@@ -756,10 +758,10 @@ const exportSalesReport = () => {
 
                   <div className="mt-5 space-y-5">
                     {productPerformance.map((item, index) => (
-                      <div key={`${item.productName}-bar-${index}`}>
+                      <div key={`${cleanDisplayText(item.productName)}-bar-${index}`}>
                         <div className="mb-2 flex justify-between gap-3">
                           <span className="text-sm font-medium text-slate-700">
-                            {item.productName}
+                            {cleanDisplayText(item.productName)}
                           </span>
 
                           <span className="text-sm font-bold text-slate-900">
@@ -916,7 +918,7 @@ const exportSalesReport = () => {
               </h3>
 
               <p className="mt-2 text-slate-500">
-                {item.description}
+                {cleanDisplayText(item.description)}
               </p>
 
               <p className="mt-4 text-sm font-medium text-blue-600">

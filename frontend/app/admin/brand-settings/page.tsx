@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 
 import { API_URL } from "@/lib/api";
+import { cleanDisplayText } from "@/lib/displayText";
 
 type BrandSettings = {
   brandName: string;
@@ -79,9 +80,12 @@ export default function BrandSettingsPage() {
         }
 
         if (result.data.brandSettings) {
+          const loadedSettings = result.data.brandSettings;
           setSettings({
             ...defaultSettings,
-            ...result.data.brandSettings,
+            ...loadedSettings,
+            brandName: cleanDisplayText(loadedSettings.brandName),
+            tagline: cleanDisplayText(loadedSettings.tagline),
           });
         }
       } catch (err) {
@@ -158,9 +162,12 @@ export default function BrandSettingsPage() {
         throw new Error(result.errors[0].message);
       }
 
+      const savedSettings = result.data.updateBrandSettings;
       setSettings({
         ...defaultSettings,
-        ...result.data.updateBrandSettings,
+        ...savedSettings,
+        brandName: cleanDisplayText(savedSettings.brandName),
+        tagline: cleanDisplayText(savedSettings.tagline),
       });
 
       setMessage("Brand settings saved successfully!");

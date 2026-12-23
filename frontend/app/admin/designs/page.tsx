@@ -1,6 +1,8 @@
 
 "use client";
 
+import { cleanDisplayText } from "@/lib/displayText";
+
 import { useEffect, useState } from "react";
 
 const API_URL =
@@ -133,7 +135,7 @@ export default function AdminDesignsPage() {
                 {designs.map((design) => (
                   <tr key={design.id} className="border-t">
                     <td className="p-4 font-medium text-slate-900">
-                      {design.designName}
+                      {cleanDisplayText(design.designName)}
                     </td>
 
                     <td className="p-4">

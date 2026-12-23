@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 
 import { API_URL } from "@/lib/api";
+import { cleanDisplayText } from "@/lib/displayText";
 
 const ORDER_STATUSES = [
   "placed",
@@ -28,6 +29,11 @@ type Order = {
      designFileUrl?: string;
     selectedOptions: {
       key: string;
+      value: string;
+    }[];
+    selectedOptionDetails?: {
+      key: string;
+      label: string;
       value: string;
     }[];
   }[];
@@ -90,6 +96,11 @@ export default function AdminOrdersPage() {
                     designFileUrl
                   selectedOptions {
                     key
+                    value
+                  }
+                  selectedOptionDetails {
+                    key
+                    label
                     value
                   }
                 }
@@ -204,7 +215,7 @@ export default function AdminOrdersPage() {
     }).format(amount);
 
   const formatDate = (date: string) =>
-    date ? new Date(date).toLocaleString("en-IN") : "â€”";
+    date ? new Date(date).toLocaleString("en-IN") : "—";
 
   return (
     <main className="min-h-screen bg-gray-50 p-4 md:p-8">
@@ -369,23 +380,33 @@ export default function AdminOrdersPage() {
                       >
                         <div>
                           <p className="font-medium text-gray-800">
-                            {item.productName}
+                            {cleanDisplayText(item.productName)}
                           </p>
                           <p className="text-sm text-gray-500">
-                            Quantity: {item.quantity} Ã—{" "}
+                            Quantity: {item.quantity} ×{" "}
                             {formatPrice(item.unitPrice)}
                           </p>
 
-                          {item.selectedOptions?.length > 0 && (
-                            <p className="mt-1 text-xs text-gray-500">
-                              {item.selectedOptions
-                                .map(
-                                  (option) =>
-                                    `${option.key}: ${option.value}`
-                                )
-                                .join(" â€¢ ")}
-                            </p>
-                          )}
+                          {(item.selectedOptionDetails?.length ||
+                            item.selectedOptions?.length) ? (
+                            <div className="mt-2 space-y-1 text-xs text-gray-500">
+                              {(item.selectedOptionDetails?.length
+                                ? item.selectedOptionDetails
+                                : item.selectedOptions.map((option) => ({
+                                    key: option.key,
+                                    label: option.key,
+                                    value: option.value,
+                                  }))
+                              ).map((option) => (
+                                <p key={option.key}>
+                                  <span className="font-medium">
+                                    {cleanDisplayText(option.label)}:
+                                  </span>{" "}
+                                  {cleanDisplayText(option.value)}
+                                </p>
+                              ))}
+                            </div>
+                          ) : null}
 
                                                     {item.designFileUrl ? (
                             <div className="mt-3">
@@ -394,7 +415,7 @@ export default function AdminOrdersPage() {
                               </p>
                               <img
                                 src={item.designFileUrl}
-                                alt={`Artwork for ${item.productName}`}
+                                alt={`Artwork for ${cleanDisplayText(item.productName)}`}
                                 className="h-32 w-48 rounded-lg border bg-white object-contain"
                               />
                             </div>

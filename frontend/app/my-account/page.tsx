@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { notifyAuthUpdated } from "../../lib/cartStorage";
+import { cleanDisplayText } from "../../lib/displayText";
 
 type Customer = {
   id?: string;
@@ -38,6 +40,7 @@ export default function MyAccountPage() {
     } catch {
       localStorage.removeItem("authToken");
       localStorage.removeItem("user");
+      notifyAuthUpdated();
       router.replace("/login");
     } finally {
       setLoading(false);
@@ -47,6 +50,7 @@ export default function MyAccountPage() {
   function handleLogout() {
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
+    notifyAuthUpdated();
     router.replace("/login");
   }
 
@@ -62,7 +66,7 @@ export default function MyAccountPage() {
     <main className="min-h-screen bg-gray-50 px-4 py-12">
       <div className="mx-auto max-w-4xl">
         <Link href="/" className="font-semibold text-blue-700">
-          ← Continue Shopping
+          ← Continue Shopping
         </Link>
 
         <div className="mt-6 rounded-xl bg-white p-8 shadow-sm">
@@ -80,7 +84,7 @@ export default function MyAccountPage() {
               <h2 className="text-xl font-bold text-gray-900">
                 {customer.name || "Customer"}
               </h2>
-              <p className="text-gray-600">{customer.email}</p>
+              <p className="text-gray-600">{cleanDisplayText(customer.email)}</p>
               <p className="mt-1 text-sm capitalize text-green-700">
                 {customer.role} account
               </p>

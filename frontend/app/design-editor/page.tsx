@@ -1,5 +1,7 @@
+﻿"use client";
 
-"use client";
+import { cleanDisplayText } from "../../lib/displayText";
+
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -349,7 +351,10 @@ setQuantity(requestedQuantity);
         return;
       }
 
-           setSelectedProduct(result.data.productBySlug);
+           setSelectedProduct({
+        ...result.data.productBySlug,
+        name: cleanDisplayText(result.data.productBySlug.name),
+      });
 
       if (templateId) {
         const waitForCanvas = () =>
@@ -367,9 +372,9 @@ setQuantity(requestedQuantity);
         await waitForCanvas();
 
         const canvas = fabricCanvasRef.current!;
-        console.log("Canvas dimensions:", canvas.getWidth(), canvas.getHeight());
-console.log("Viewport transform:", canvas.viewportTransform);
-console.log("Zoom:", canvas.getZoom());
+
+
+
         const { Rect, IText } = await import("fabric");
 
         const templateStyles: Record<string, TemplateStyle> = {
@@ -386,7 +391,7 @@ console.log("Zoom:", canvas.getZoom());
           creative: {
             background: "#fff7ed",
             accent: "#ea580c",
-            subtitle: "DESIGN • CREATE • INSPIRE",
+            subtitle: "DESIGN â€¢ CREATE â€¢ INSPIRE",
           },
           professional: {
             background: "#eff6ff",
@@ -396,7 +401,7 @@ console.log("Zoom:", canvas.getZoom());
           classic: {
             background: "#ffffff",
             accent: "#111827",
-            subtitle: "QUALITY • TRUST • SERVICE",
+            subtitle: "QUALITY â€¢ TRUST â€¢ SERVICE",
           },
           nature: {
             background: "#ecfdf5",
@@ -406,7 +411,6 @@ console.log("Zoom:", canvas.getZoom());
         };
 
         const style = templateStyles[templateId];
-        console.log("Selected template:", templateId, style);
 
         if (style) {
           restoringRef.current = true;
@@ -475,7 +479,7 @@ canvas.setZoom(1);
 })
             );
 canvas.add(
-  new IText("+91 98765 43210  |  your@email.com", {
+  new IText("PHONE NUMBER  |  EMAIL ADDRESS", {
     left: 80,
     top: 340,
     originX: "left",
@@ -485,24 +489,9 @@ canvas.add(
   })
 );
 
-            console.table(
-  canvas.getObjects().map((obj) => ({
-    text: (obj as FabricObject & { text?: string }).text || "",
-    type: obj.type,
-    left: obj.left,
-    top: obj.top,
-    width: obj.width,
-    height: obj.height,
-    scaleX: obj.scaleX,
-    scaleY: obj.scaleY,
-  }))
-);
-
             canvas.renderAll();
 
-            console.log("Canvas element:", canvas.lowerCanvasEl.getBoundingClientRect());
-console.log("Canvas parent:", canvas.lowerCanvasEl.parentElement?.getBoundingClientRect());
-console.log("YOUR NAME bounds:", canvas.getObjects()[2].getBoundingRect());
+
 
             historyRef.current = [JSON.stringify(canvas.toJSON())];
            historyIndexRef.current = 0;
@@ -966,10 +955,8 @@ const flipObject = (direction: "horizontal" | "vertical") => {
   selected.set("dirty", true);
   selected.setCoords();
 
-  console.log("Object type:", selected.type);
-console.log("Flip X:", selected.flipX);
-console.log("Flip Y:", selected.flipY);
-console.log("Transform:", selected.calcTransformMatrix());
+
+
 
   canvas.requestRenderAll();
 
@@ -1330,7 +1317,7 @@ const downloadPNG = async () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     setMessage(
-      `PNG exported at 300 DPI: ${finalWidth} × ${finalHeight} pixels, including bleed.`
+      `PNG exported at 300 DPI: ${finalWidth} Ã— ${finalHeight} pixels, including bleed.`
     );
   } catch (error) {
     console.error(error);
@@ -1363,15 +1350,8 @@ const saveDesignToDatabase = async () => {
     // Get editable design data.
     const canvasData = canvas.toObject();
 
-    console.log(
-      "IMAGE SOURCE BEFORE SAVING:",
-      canvasData.objects?.map((object: { src?: string }) => (object as { src?: string }).src)
-    );
-
     const objectCount = canvas.getObjects().length;
 
-    console.log("Objects before saving:", objectCount);
-    console.log("Canvas data before saving:", canvasData);
 
     if (objectCount === 0) {
       setMessage(
@@ -1413,7 +1393,7 @@ const saveDesignToDatabase = async () => {
             id: editingDesignId || undefined,
             productId: selectedProduct.id,
             previewImageUrl,
-            designName: selectedProduct.name + " Design",
+            designName: cleanDisplayText(selectedProduct.name) + " Design",
             canvas: {
               width: printWidth,
               height: printHeight,
@@ -1449,11 +1429,6 @@ status: "draft",
     }
     setEditingDesignId(result.data.saveDesign.id);
 
-    console.log("Saved design:", result.data.saveDesign);
-    console.log(
-      "Saved preview:",
-      result.data.saveDesign.previewImageUrl
-    );
 
     setMessage("Design saved successfully to your account!");
   } catch (error) {
@@ -1483,8 +1458,8 @@ const continueToCart = () => {
 
     const designData = {
       canvas: {
-       width: 900,
-height: 514,
+        width: canvas.getWidth(),
+        height: canvas.getHeight(),
         unit: "px",
       },
       background,
@@ -1556,11 +1531,11 @@ const safePreviewPixels = (safeMargin / widthInches) * 900;
     </p>
 
     <h2 className="mt-1 text-xl font-bold">
-      {selectedProduct.name}
+      {cleanDisplayText(selectedProduct.name)}
     </h2>
 
     <p className="mt-1 text-gray-600">
-      Product Price: ₹{selectedProduct.basePrice.toFixed(2)}
+      Product Price: â‚¹{selectedProduct.basePrice.toFixed(2)}
     </p>
 
     <p className="text-sm text-gray-500">
@@ -1763,7 +1738,7 @@ const safePreviewPixels = (safeMargin / widthInches) * 900;
   />
 
   <p className="mt-3 text-sm text-slate-500">
-    Default business card: 3.5 × 2 inches
+    Default business card: 3.5 Ã— 2 inches
   </p>
 </div>
 

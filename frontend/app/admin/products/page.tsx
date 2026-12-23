@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 
 import { API_URL, UPLOAD_IMAGE_URL } from "@/lib/api";
+import { cleanDisplayText } from "@/lib/displayText";
 
 type Category = {
   id: string;
@@ -196,8 +197,8 @@ const [lowStockThreshold, setLowStockThreshold] = useState("10");
 
 const handleEdit = (product: Product) => {
   setEditingId(product.id);
-  setName(product.name || "");
-  setDescription(product.description || "");
+  setName(cleanDisplayText(product.name || ""));
+  setDescription(cleanDisplayText(product.description || ""));
   setCategoryId(product.category?.id || "");
   setBasePrice(String(product.basePrice ?? 0));
   setStockQuantity(String(product.stockQuantity ?? 0));
@@ -213,10 +214,10 @@ const handleEdit = (product: Product) => {
   setCustomizationOptions(
     (product.customizationOptions || []).map((option) => ({
       key: option.key || "",
-      label: option.label || "",
+      label: cleanDisplayText(option.label || ""),
       required: Boolean(option.required),
       choices: (option.choices || []).map((choice) => ({
-        label: choice.label || "",
+        label: cleanDisplayText(choice.label || ""),
         value: choice.value || "",
         priceAdjustment: String(choice.priceAdjustment ?? 0),
       })),
@@ -634,7 +635,7 @@ setLowStockThreshold("10");
                 <option value="">Select category</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.name}
+                    {cleanDisplayText(category.name)}
                   </option>
                 ))}
               </select>
@@ -935,7 +936,7 @@ setLowStockThreshold("10");
                               className="rounded-lg border px-3 text-red-600"
                               title="Remove choice"
                             >
-                              Ã—
+                              ×
                             </button>
                           </div>
                         </div>
@@ -1095,7 +1096,7 @@ setLowStockThreshold("10");
                   {products.map((product) => (
                     <tr key={product.id} className="border-b">
                       <td className="p-3 font-medium">
-                        {product.name}
+                        {cleanDisplayText(product.name)}
                       </td>
                       <td className="p-3">
                         {product.category?.name || "-"}

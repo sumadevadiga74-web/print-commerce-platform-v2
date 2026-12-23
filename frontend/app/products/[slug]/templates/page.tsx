@@ -134,7 +134,7 @@ function TemplatesPageContent() {
         );
 
   function customizeDesign(template: Template) {
-    console.log("Clicked template:", template.name, template.id);
+
     const editorParams = new URLSearchParams();
 
     editorParams.set("product", slug);

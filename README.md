@@ -1,198 +1,77 @@
-\# Print Commerce Platform
+# Print Commerce Platform
 
+A full-stack e-commerce application for browsing, customizing, and ordering printed products.
 
+## Customer features
 
-A full-stack e-commerce web application that allows customers to browse, customize, and order printed products online.
+- Browse print products and categories.
+- Configure product options and quantity pricing.
+- Create, edit, and save custom designs.
+- Add products to an account-specific shopping cart.
+- Place orders using Cash on Delivery.
+- View order history and order status.
 
+## Admin features
 
+- View dashboard statistics.
+- Create, edit, and deactivate products.
+- Manage stock, product images, customization options, and quantity tiers.
+- Manage categories and brand settings.
+- Review customer accounts and saved designs.
+- View orders and update order status.
 
-\## Features
+## Technology
 
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS, Fabric.js
+- **Backend:** Node.js, Express, GraphQL Yoga
+- **Database:** MongoDB with Mongoose
 
-
-\### Customer Features
-
-\- Browse print products and categories.
-
-\- Customize products with different options.
-
-\- Create and save custom designs.
-
-\- Add products to cart.
-
-\- Place orders using Cash on Delivery.
-
-\- View order history and track order status.
-
-
-
-\### Admin Features
-
-\- Admin dashboard.
-
-\- Add, edit, and manage products.
-
-\- Manage product stock and pricing.
-
-\- Manage categories and category images.
-
-\- Manage customers and orders.
-
-\- Review and approve customer designs.
-
-\- Update order status.
-
-\- Manage brand settings.
-
-
-
-\## Technologies Used
-
-
-
-\*\*Frontend\*\*
-
-\- Next.js
-
-\- React.js
-
-\- TypeScript
-
-\- Tailwind CSS
-
-\- Fabric.js
-
-
-
-\*\*Backend\*\*
-
-\- Node.js
-
-\- Express.js
-
-\- GraphQL Yoga
-
-\- MongoDB Atlas
-
-
-
-\## Project Structure
-
-
+## Project structure
 
 ```text
-
 print-commerce-platform/
-
 ├── frontend/
-
 ├── backend/
-
-├── .gitignore
-
 └── README.md
-
 ```
 
+## Local setup
 
+### 1. Configure environment variables
 
-\## Installation and Setup
+Create a `backend/.env` file with the required MongoDB connection string and JWT secret. Configure the frontend API URL in `frontend/.env.local`.
 
+Do not commit environment files or secrets to GitHub.
 
-
-\### 1. Clone the repository
-
-
-
-```bash
-
-git clone https://github.com/sumadevadiga74-web/print-commerce-platform-v2.git
-
-cd print-commerce-platform-v2
-
-```
-
-
-
-\### 2. Start the Backend
-
-
+### 2. Start the backend
 
 ```bash
-
 cd backend
-
 npm install
-
 npm run dev
-
 ```
 
+The local GraphQL endpoint is `http://localhost:4200/graphql`.
 
+### 3. Start the frontend
 
-Backend GraphQL URL:
-
-
-
-http://localhost:4200/graphql
-
-
-
-\### 3. Start the Frontend
-
-
-
-Open another terminal:
-
-
+In a separate terminal:
 
 ```bash
-
 cd frontend
-
 npm install
-
 npm run dev
-
 ```
 
+Open `http://localhost:3000`.
 
+## Payment status
 
-Open the application:
+Cash on Delivery is supported. Online payment is not currently enabled in the customer checkout flow.
 
+## Production notes
 
-
-http://localhost:3000
-
-
-
-Configure the required environment variables and MongoDB connection before running the application.
-
-
-
-\*\*Security:\*\* Never upload `.env` files, passwords, database credentials, or secret keys to GitHub.
-
-
-
-\## Payment Status
-
-
-
-Cash on Delivery (COD) is supported. Online payment integration is not currently enabled.
-
-
-
-\## Developer
-
-
-
-\*\*Suma Devadiga\*\*
-
-
-
-Computer Science and Engineering  
-
-2025 Graduate
-
-
-
+- Configure `MONGODB_URI` and `JWT_SECRET` in the backend deployment environment.
+- Configure `FRONTEND_URL` with the deployed frontend origin.
+- Configure `NEXT_PUBLIC_API_URL` in the frontend deployment.
+- Product image uploads currently use the backend upload directory. For durable production storage on serverless hosting, configure a persistent object-storage provider before relying on uploaded images long term.

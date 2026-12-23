@@ -1,7 +1,8 @@
 
 "use client";
 
-import { getCartStorageKey } from "../../lib/cartStorage";
+import { getCartStorageKey, notifyCartUpdated } from "../../lib/cartStorage";
+import { cleanDisplayText } from "../../lib/displayText";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -15,6 +16,11 @@ type CartItem = {
   image?: string;
   quantity: number;
   selectedOptions?: Record<string, string>;
+  selectedOptionDisplay?: Array<{ key: string; label: string; value: string }>;
+  quantityPricing?: Array<{ quantity: number; totalPrice: number }>;
+  basePrice?: number;
+  extraPricePerUnit?: number;
+  stockQuantity?: number;
   quantityTier?: boolean;
   designId?: string;
   designPreviewUrl?: string;
@@ -75,9 +81,9 @@ const choiceLabels: Record<string, string> = {
   A5: "A5",
   A3: "A3",
   A2: "A2",
-  "4x6": "4 Ã— 6 inches",
-  "5x7": "5 Ã— 7 inches",
-  "8x10": "8 Ã— 10 inches",
+  "4x6": "4 × 6 inches",
+  "5x7": "5 × 7 inches",
+  "8x10": "8 × 10 inches",
   "90gsm": "90 GSM",
   "100gsm": "100 GSM",
   "120gsm": "120 GSM",
@@ -98,6 +104,7 @@ const bulkQuantities = [100, 250, 500, 1000];
 export default function CartPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [cartMessage, setCartMessage] = useState("");
 
   useEffect(() => {
     try {
@@ -140,16 +147,62 @@ export default function CartPage() {
   function updateCart(items: CartItem[]) {
     setCart(items);
     localStorage.setItem(getCartStorageKey(), JSON.stringify(items));
+    notifyCartUpdated();
   }
 
   function changeQuantity(cartItemId: string, amount: number) {
+    setCartMessage("");
+
+    let stockLimitReached = false;
+
     const updatedCart = cart
-      .map((item) =>
-        item.cartItemId === cartItemId && !item.quantityTier
-          ? { ...item, quantity: item.quantity + amount }
-          : item
-      )
+      .map((item) => {
+        if (item.cartItemId !== cartItemId || item.quantityTier) {
+          return item;
+        }
+
+        const nextQuantity = item.quantity + amount;
+
+        if (
+          amount > 0 &&
+          typeof item.stockQuantity === "number" &&
+          nextQuantity > item.stockQuantity
+        ) {
+          stockLimitReached = true;
+          return item;
+        }
+
+        if (nextQuantity <= 0) {
+          return { ...item, quantity: 0 };
+        }
+
+        const matchingTier = item.quantityPricing?.find(
+          (tier) => tier.quantity === nextQuantity
+        );
+        const baseLineTotal = matchingTier
+          ? matchingTier.totalPrice
+          : (item.basePrice ?? item.price) * nextQuantity;
+        const lineTotal =
+          baseLineTotal + (item.extraPricePerUnit || 0) * nextQuantity;
+
+        return {
+          ...item,
+          quantity: nextQuantity,
+          price: lineTotal / nextQuantity,
+          quantityTier: Boolean(matchingTier),
+        };
+      })
       .filter((item) => item.quantity > 0);
+
+    if (stockLimitReached) {
+      const item = cart.find((entry) => entry.cartItemId === cartItemId);
+      setCartMessage(
+        item?.stockQuantity !== undefined
+          ? `Only ${item.stockQuantity} units are available for ${cleanDisplayText(item.name)}.`
+          : "The available stock limit has been reached."
+      );
+      return;
+    }
 
     updateCart(updatedCart);
   }
@@ -206,6 +259,11 @@ export default function CartPage() {
           <p className="mt-2 text-sm text-gray-500">
             Review your products, customisations and saved designs.
           </p>
+          {cartMessage && (
+            <p role="alert" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+              {cartMessage}
+            </p>
+          )}
         </div>
 
         {cart.length === 0 ? (
@@ -255,13 +313,13 @@ export default function CartPage() {
                         {item.designPreviewUrl ? (
                           <img
                             src={item.designPreviewUrl}
-                            alt={`Saved design for ${item.name}`}
+                            alt={`Saved design for ${cleanDisplayText(item.name)}`}
                             className="h-full w-full object-contain"
                           />
                         ) : item.image ? (
                           <img
                             src={item.image}
-                            alt={item.name}
+                            alt={cleanDisplayText(item.name)}
                             className="h-full w-full object-cover"
                           />
                         ) : (
@@ -277,7 +335,7 @@ export default function CartPage() {
                               href={`/products/${item.slug}`}
                               className="text-lg font-bold text-gray-900 transition hover:text-blue-700"
                             >
-                              {item.name}
+                              {cleanDisplayText(item.name)}
                             </Link>
 
                             <p className="mt-1 text-sm text-gray-500">
@@ -294,7 +352,7 @@ export default function CartPage() {
                         <div className="mt-4">
                           {item.designId ? (
                             <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700">
-                          âœ“ Custom artwork attached
+                          ✓ Custom artwork attached
                             </span>
                           ) : (
                             <span className="inline-flex rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600">
@@ -311,19 +369,25 @@ export default function CartPage() {
                             </h3>
 
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                              {Object.entries(item.selectedOptions || {}).map(
-                                ([key, value]) => (
-                                  <div key={key}>
-                                    <p className="text-xs text-gray-500">
-                                      {optionLabels[key] || key}
-                                    </p>
-
-                                    <p className="mt-0.5 text-sm font-semibold text-gray-800">
-                                      {choiceLabels[value] || value}
-                                    </p>
-                                  </div>
-                                )
-                              )}
+                              {(item.selectedOptionDisplay?.length
+                                ? item.selectedOptionDisplay
+                                : Object.entries(item.selectedOptions || {}).map(
+                                    ([key, value]) => ({
+                                      key,
+                                      label: optionLabels[key] || key,
+                                      value: choiceLabels[value] || value,
+                                    })
+                                  )
+                              ).map((option) => (
+                                <div key={option.key}>
+                                  <p className="text-xs text-gray-500">
+                                    {cleanDisplayText(option.label)}
+                                  </p>
+                                  <p className="mt-0.5 text-sm font-semibold text-gray-800">
+                                    {cleanDisplayText(option.value)}
+                                  </p>
+                                </div>
+                              ))}
                             </div>
                           </div>
                         )}
@@ -355,7 +419,7 @@ export default function CartPage() {
                                   <div className="inline-flex items-center overflow-hidden rounded-lg border border-gray-300">
                                     <button
                                       type="button"
-                                      aria-label={`Decrease quantity of ${item.name}`}
+                                      aria-label={`Decrease quantity of ${cleanDisplayText(item.name)}`}
                                       onClick={() =>
                                         changeQuantity(item.cartItemId!, -1)
                                       }
@@ -370,7 +434,7 @@ export default function CartPage() {
 
                                     <button
                                       type="button"
-                                      aria-label={`Increase quantity of ${item.name}`}
+                                      aria-label={`Increase quantity of ${cleanDisplayText(item.name)}`}
                                       onClick={() =>
                                         changeQuantity(item.cartItemId!, 1)
                                       }
@@ -426,7 +490,7 @@ export default function CartPage() {
                       className="flex justify-between gap-3 text-sm"
                     >
                       <span className="min-w-0 text-gray-600">
-                        {item.name} {"\u00D7"} {item.quantity}
+                        {cleanDisplayText(item.name)} {"\u00D7"} {item.quantity}
                       </span>
 
                       <span className="shrink-0 font-semibold text-gray-900">

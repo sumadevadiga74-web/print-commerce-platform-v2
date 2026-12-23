@@ -1,7 +1,8 @@
 
 "use client";
 
-import { getCartStorageKey } from "../lib/cartStorage";
+import { getCartStorageKey, notifyCartUpdated } from "../lib/cartStorage";
+import { cleanDisplayText } from "../lib/displayText";
 
 type AddToCartButtonProps = {
   product: {
@@ -44,8 +45,9 @@ export default function AddToCartButton({
       }
 
       localStorage.setItem(getCartStorageKey(), JSON.stringify(cart));
+      notifyCartUpdated();
 
-      alert(`${product.name} added to cart!`);
+      alert(`${cleanDisplayText(product.name)} added to cart!`);
     } catch (error) {
       console.error("Unable to add product to cart:", error);
       alert("Unable to add this product. Please try again.");
@@ -58,7 +60,7 @@ export default function AddToCartButton({
       onClick={handleAddToCart}
       className="mt-4 w-full rounded-xl border-2 border-blue-600 px-8 py-4 font-semibold text-blue-600 transition hover:bg-blue-50"
     >
-      ðŸ›’ Add to Cart
+      🛒 Add to Cart
     </button>
   );
 }

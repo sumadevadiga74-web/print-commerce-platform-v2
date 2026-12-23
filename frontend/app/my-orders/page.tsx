@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { cleanDisplayText } from "../../lib/displayText";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4200/graphql";
@@ -13,6 +14,11 @@ type Order = {
     productName: string;
     quantity: number;
     unitPrice: number;
+    selectedOptionDetails?: {
+      key: string;
+      label: string;
+      value: string;
+    }[];
   }[];
   shippingAddress: {
     name: string;
@@ -74,6 +80,11 @@ export default function MyOrdersPage() {
                   productName
                   quantity
                   unitPrice
+                  selectedOptionDetails {
+                    key
+                    label
+                    value
+                  }
                 }
                 shippingAddress {
                   name
@@ -127,7 +138,7 @@ export default function MyOrdersPage() {
     <main className="min-h-screen bg-gray-50 px-4 py-10">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="text-sm font-semibold text-blue-700">
-          ← Continue Shopping
+          ← Continue Shopping
         </Link>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
@@ -252,11 +263,16 @@ export default function MyOrdersPage() {
                         className="flex justify-between gap-4 text-sm"
                       >
                         <div>
-                          <p className="font-semibold">{item.productName}</p>
+                          <p className="font-semibold">{cleanDisplayText(item.productName)}</p>
                           <p className="text-gray-500">
                             Quantity: {item.quantity} × ₹
                             {item.unitPrice.toFixed(2)}
                           </p>
+                          {item.selectedOptionDetails?.map((option) => (
+                            <p key={option.key} className="mt-1 text-xs text-gray-500">
+                              {cleanDisplayText(option.label)}: {cleanDisplayText(option.value)}
+                            </p>
+                          ))}
                         </div>
                         <p className="font-semibold">
                           ₹{(item.quantity * item.unitPrice).toFixed(2)}

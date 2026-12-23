@@ -1,6 +1,8 @@
 
 "use client";
 
+import { cleanDisplayText } from "@/lib/displayText";
+
 import { useEffect, useState } from "react";
 
 const API_URL =
@@ -125,10 +127,10 @@ export default function CustomersPage() {
                   {customers.map((customer) => (
                     <tr key={customer.id} className="border-t">
                       <td className="p-4 font-medium text-slate-900">
-                        {customer.name}
+                        {cleanDisplayText(customer.name)}
                       </td>
                       <td className="p-4 text-slate-600">
-                        {customer.email}
+                        {cleanDisplayText(customer.email)}
                       </td>
                       <td className="p-4 capitalize text-slate-600">
                         {customer.role}

@@ -37,3 +37,10 @@ frontend-git-backup/
 backend/server.backup.js
 
 backend/graphql/order.js.backup
+
+# Local development backup files
+frontend/app/admin/products/page.tsx.backup
+frontend/app/products/[slug]/page.tsx.backup2
+frontend/app/products/[slug]/page.tsx.before-cleanup
+frontend/app/products/\[slug\]/*.backup*
+frontend/app/products/[[]slug[]]/page.tsx.before-cleanup

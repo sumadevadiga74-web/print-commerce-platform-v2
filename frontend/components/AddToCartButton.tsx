@@ -1,6 +1,8 @@
 
 "use client";
 
+import { getCartStorageKey } from "../lib/cartStorage";
+
 type AddToCartButtonProps = {
   product: {
     id: string;
@@ -16,7 +18,7 @@ export default function AddToCartButton({
 }: AddToCartButtonProps) {
   function handleAddToCart() {
     try {
-      const savedCart = localStorage.getItem("cart");
+      const savedCart = localStorage.getItem(getCartStorageKey());
       const cart = savedCart ? JSON.parse(savedCart) : [];
 
       if (!Array.isArray(cart)) {
@@ -41,7 +43,7 @@ export default function AddToCartButton({
         });
       }
 
-      localStorage.setItem("cart", JSON.stringify(cart));
+      localStorage.setItem(getCartStorageKey(), JSON.stringify(cart));
 
       alert(`${product.name} added to cart!`);
     } catch (error) {
@@ -56,7 +58,7 @@ export default function AddToCartButton({
       onClick={handleAddToCart}
       className="mt-4 w-full rounded-xl border-2 border-blue-600 px-8 py-4 font-semibold text-blue-600 transition hover:bg-blue-50"
     >
-      🛒 Add to Cart
+      ðŸ›’ Add to Cart
     </button>
   );
 }

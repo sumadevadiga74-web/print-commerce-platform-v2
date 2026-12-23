@@ -1,5 +1,7 @@
-﻿
+
 "use client";
+
+import { getCartStorageKey } from "../lib/cartStorage";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -76,7 +78,7 @@ export default function Header() {
 
     function loadCart() {
       try {
-        const savedCart = localStorage.getItem("cart");
+        const savedCart = localStorage.getItem(getCartStorageKey());
         if (savedCart) {
           const items = JSON.parse(savedCart);
           if (Array.isArray(items)) {
@@ -250,7 +252,3 @@ export default function Header() {
     </header>
   );
 }
-
-
-
-

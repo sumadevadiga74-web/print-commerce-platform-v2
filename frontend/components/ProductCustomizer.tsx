@@ -1,6 +1,8 @@
 
 "use client";
 
+import { getCartStorageKey } from "../lib/cartStorage";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -284,7 +286,7 @@ function handleAddToCart() {
   }
 
   try {
-    const savedCart = localStorage.getItem("cart");
+    const savedCart = localStorage.getItem(getCartStorageKey());
     const cart = savedCart ? JSON.parse(savedCart) : [];
 
     if (!Array.isArray(cart)) {
@@ -360,7 +362,7 @@ function handleAddToCart() {
       });
     }
 
-    localStorage.setItem("cart", JSON.stringify(cart));
+    localStorage.setItem(getCartStorageKey(), JSON.stringify(cart));
     setMessage("Product added to your cart!");
   } catch (error) {
     console.error("Unable to add product to cart:", error);
@@ -452,7 +454,7 @@ function handleAddToCart() {
               <option key={choice.value} value={choice.value}>
                 {choice.label}
                 {choice.priceAdjustment > 0
-                  ? ` (+₹${choice.priceAdjustment})`
+                  ? ` (+â‚¹${choice.priceAdjustment})`
                   : ""}
               </option>
             ))}
@@ -495,7 +497,7 @@ function handleAddToCart() {
       <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
         <p className="text-sm text-gray-600">Price per unit</p>
         <p className="text-2xl font-bold text-gray-900">
-          ₹{currentPrice.toFixed(2)}
+          â‚¹{currentPrice.toFixed(2)}
         </p>
 
         <p className="mt-2 text-sm text-gray-600">
@@ -505,7 +507,7 @@ function handleAddToCart() {
         <div className="mt-3 border-t border-blue-200 pt-3">
           <p className="text-sm font-medium text-gray-700">Total price</p>
           <p className="text-2xl font-bold text-blue-700">
-            ₹{totalPrice.toFixed(2)}
+            â‚¹{totalPrice.toFixed(2)}
           </p>
         </div>
 
@@ -558,7 +560,7 @@ function handleAddToCart() {
   onClick={handleAddToCart}
 className="w-full rounded-xl bg-green-600 px-8 py-4 font-bold text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-green-700 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
 >
-  🛒 Add to Cart
+  ðŸ›’ Add to Cart
 </button>
 
 {message && (
@@ -593,11 +595,3 @@ className="w-full rounded-xl bg-green-600 px-8 py-4 font-bold text-white shadow-
     </div>
   );
 }
-
-
-
-
-
-
-
-

@@ -1,6 +1,8 @@
 
 "use client";
 
+import { getCartStorageKey } from "../../lib/cartStorage";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -73,9 +75,9 @@ const choiceLabels: Record<string, string> = {
   A5: "A5",
   A3: "A3",
   A2: "A2",
-  "4x6": "4 × 6 inches",
-  "5x7": "5 × 7 inches",
-  "8x10": "8 × 10 inches",
+  "4x6": "4 Ã— 6 inches",
+  "5x7": "5 Ã— 7 inches",
+  "8x10": "8 Ã— 10 inches",
   "90gsm": "90 GSM",
   "100gsm": "100 GSM",
   "120gsm": "120 GSM",
@@ -99,7 +101,7 @@ export default function CartPage() {
 
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem("cart");
+      const savedCart = localStorage.getItem(getCartStorageKey());
 
       if (savedCart) {
         const items = JSON.parse(savedCart);
@@ -125,7 +127,7 @@ export default function CartPage() {
           // Browser localStorage hydration: update cart after the component mounts.
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setCart(normalizedItems);
-          localStorage.setItem("cart", JSON.stringify(normalizedItems));
+          localStorage.setItem(getCartStorageKey(), JSON.stringify(normalizedItems));
         }
       }
     } catch {
@@ -137,7 +139,7 @@ export default function CartPage() {
 
   function updateCart(items: CartItem[]) {
     setCart(items);
-    localStorage.setItem("cart", JSON.stringify(items));
+    localStorage.setItem(getCartStorageKey(), JSON.stringify(items));
   }
 
   function changeQuantity(cartItemId: string, amount: number) {
@@ -292,7 +294,7 @@ export default function CartPage() {
                         <div className="mt-4">
                           {item.designId ? (
                             <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700">
-                          ✓ Custom artwork attached
+                          âœ“ Custom artwork attached
                             </span>
                           ) : (
                             <span className="inline-flex rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600">
@@ -487,6 +489,3 @@ export default function CartPage() {
     </main>
   );
 }
-
-
-

@@ -1,6 +1,8 @@
 
 "use client";
 
+import { getCartStorageKey } from "../../lib/cartStorage";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -70,7 +72,7 @@ export default function CheckoutPage() {
     }
 
     try {
-      const savedCart = localStorage.getItem("cart");
+      const savedCart = localStorage.getItem(getCartStorageKey());
 
       if (savedCart) {
         const items = JSON.parse(savedCart);
@@ -225,7 +227,7 @@ export default function CheckoutPage() {
         );
       }
 
-      localStorage.removeItem("cart");
+      localStorage.removeItem(getCartStorageKey());
       setCart([]);
 
       setOrderAddress(
@@ -257,7 +259,7 @@ export default function CheckoutPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
         <div className="w-full max-w-lg rounded-2xl bg-white p-8 text-center shadow-sm">
-          <div className="text-5xl">✓</div>
+          <div className="text-5xl">âœ“</div>
 
           <h1 className="mt-4 text-2xl font-bold text-green-700">
             Order Placed Successfully!
@@ -289,7 +291,7 @@ export default function CheckoutPage() {
             </p>
 
             <p className="mt-1 text-xl font-bold">
-              ₹{createdOrder.totalAmount.toFixed(2)}
+              â‚¹{createdOrder.totalAmount.toFixed(2)}
             </p>
 
             <p className="mt-3 text-sm text-gray-500">
@@ -333,7 +335,7 @@ export default function CheckoutPage() {
     <main className="min-h-screen bg-gray-50">
       <header className="border-b bg-white px-6 py-5">
         <Link href="/cart" className="font-bold text-blue-700">
-          ← Back to Cart
+          â†Â Back to Cart
         </Link>
       </header>
 
@@ -543,7 +545,7 @@ export default function CheckoutPage() {
                                 : "border-gray-200 hover:border-blue-400"
                             }`}
                           >
-                            {app} {upiApp === app && "✓"}
+                            {app} {upiApp === app && "âœ“"}
                           </button>
                         ))}
                       </div>
@@ -586,7 +588,7 @@ export default function CheckoutPage() {
                               }`}
                             >
                               {card}{" "}
-                              {cardType === card && "✓"}
+                              {cardType === card && "âœ“"}
                             </button>
                           )
                         )}
@@ -669,11 +671,11 @@ export default function CheckoutPage() {
                 >
                   <div className="flex justify-between gap-3">
                     <span className="font-medium text-gray-700">
-                      {item.name} × {item.quantity}
+                      {item.name} Ã— {item.quantity}
                     </span>
 
                     <span className="font-semibold">
-                      ₹
+                      â‚¹
                       {(
                         item.price * item.quantity
                       ).toFixed(2)}
@@ -711,7 +713,7 @@ export default function CheckoutPage() {
             <div className="mt-6 border-t pt-5">
               <div className="flex justify-between text-lg font-bold">
                 <span>Subtotal</span>
-                <span>₹{subtotal.toFixed(2)}</span>
+                <span>â‚¹{subtotal.toFixed(2)}</span>
               </div>
 
               <p className="mt-3 text-sm text-gray-500">
@@ -729,7 +731,3 @@ export default function CheckoutPage() {
     </main>
   );
 }
-
-
-
-

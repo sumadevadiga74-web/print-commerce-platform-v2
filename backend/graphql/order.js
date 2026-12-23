@@ -407,6 +407,7 @@ productPerformance: async (_, __, context) => {
       { items, shippingAddress, paymentMethod },
       context
     ) => {
+      try {
       const user = await requireCustomer(context);
 
       if (!Array.isArray(items) || items.length === 0) {
@@ -670,6 +671,10 @@ orderItems.push({
         throw error;
       }
       return order.populate("user", "name email");
+      } catch (error) {
+        console.error('CREATE ORDER FAILED:', error);
+        throw error;
+      }
       },
 
     updateOrderStatus: async (_, { id, input }, context) => {

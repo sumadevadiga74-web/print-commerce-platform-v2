@@ -670,7 +670,7 @@ orderItems.push({
 
         throw error;
       }
-      return order.populate("user", "name email");
+      return await order.populate("user", "name email");
       } catch (error) {
         console.error('CREATE ORDER FAILED:', error);
         throw error;

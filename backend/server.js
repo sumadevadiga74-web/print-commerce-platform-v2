@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 import express from "express";
 import multer from "multer";
+import { v2 as cloudinary } from "cloudinary";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -23,6 +24,12 @@ import { brandTypeDefs, brandResolvers } from "./graphql/brand.js";
 import cors from "cors";
 
 dotenv.config();
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,72 +58,80 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
-
-const uploadDirectory =
-  process.env.NODE_ENV === "production"
-    ? path.join("/tmp", "uploads", "products")
-    : path.join(__dirname, "uploads", "products");
-fs.mkdirSync(uploadDirectory, { recursive: true });
 app.use(express.json({ limit: "10mb" }));
-app.use("/uploads", express.static(path.dirname(uploadDirectory)));
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, callback) => {
-    callback(null, uploadDirectory);
-  },
-  filename: (_req, file, callback) => {
-    const extension = path.extname(file.originalname).toLowerCase();
-    callback(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`);
-  },
-});
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 5 * 1024 * 1024,
   },
   fileFilter: (_req, file, callback) => {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
     if (!allowedTypes.includes(file.mimetype)) {
-      return callback(new Error("Only JPG, PNG and WEBP images are allowed."));
+      return callback(
+        new Error("Only JPG, PNG and WEBP images are allowed.")
+      );
     }
+
     callback(null, true);
   },
-});
+});app.post(
+  "/api/upload/product-image",
+  (req, res, next) => {
+    const authorization = req.headers.authorization;
 
-app.post("/api/upload/product-image", (req, res, next) => {
-  const authorization = req.headers.authorization;
-
-  if (!authorization?.startsWith("Bearer ")) {
-    return res.status(401).json({ message: "Authentication required." });
-  }
-
-  try {
-    const decoded = jwt.verify(
-      authorization.slice(7),
-      process.env.JWT_SECRET
-    );
-
-    if (decoded.role !== "admin") {
-      return res.status(403).json({ message: "Admin access required." });
+    if (!authorization?.startsWith("Bearer ")) {
+      return res.status(401).json({ message: "Authentication required." });
     }
 
-    next();
-  } catch {
-    return res.status(401).json({ message: "Invalid or expired token." });
-  }
-}, upload.single("image"), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ message: "Please select an image." });
-  }
+    try {
+      const decoded = jwt.verify(
+        authorization.slice(7),
+        process.env.JWT_SECRET
+      );
 
-  const imageUrl = `${req.protocol}://${req.get("host")}/uploads/products/${req.file.filename}`;
+      if (decoded.role !== "admin") {
+        return res.status(403).json({ message: "Admin access required." });
+      }
 
-  res.json({
-    message: "Image uploaded successfully.",
-    imageUrl,
-  });
-});
+      next();
+    } catch {
+      return res.status(401).json({ message: "Invalid or expired token." });
+    }
+  },
+  upload.single("image"),
+  async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ message: "Please select an image." });
+    }
+
+    try {
+      const result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          {
+            folder: "print-commerce/products",
+            resource_type: "image",
+          },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          }
+        );
+
+        stream.end(req.file.buffer);
+      });
+
+      res.json({
+        message: "Image uploaded successfully.",
+        imageUrl: result.secure_url,
+      });
+    } catch (error) {
+      console.error("Cloudinary upload failed:", error);
+      res.status(500).json({ message: "Image upload failed." });
+    }
+  }
+);
 
 const typeDefs = /* GraphQL */ `
   type Query {
